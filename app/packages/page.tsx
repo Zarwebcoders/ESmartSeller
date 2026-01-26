@@ -1,124 +1,167 @@
 'use client';
 
 import Shell from '@/components/layout/Shell';
-import { Truck, Package, Box, Search, MapPin, ExternalLink, Calendar, ChevronRight } from 'lucide-react';
+import { Bell, Shield, Award, Check, Package } from 'lucide-react';
 
 export default function PackagesPage() {
     return (
         <Shell>
-            <div className="space-y-8">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h2 className="text-3xl font-bold text-gray-900">Packages</h2>
-                        <p className="text-gray-600 focus:outline-none">Shipment tracking and logistics management</p>
+            <div className="space-y-8 max-w-[1600px] mx-auto font-sans">
+                {/* Custom Header matching the design */}
+                <div className="flex flex-col md:flex-row items-center justify-between pb-6">
+                    <h2 className="text-3xl font-black text-gray-900 tracking-tight flex items-center gap-3">
+                        <span className="text-indigo-600">
+                            <Package className="w-8 h-8" strokeWidth={2.5} />
+                        </span>
+                        BOXES
+                    </h2>
+
+                    <div className="flex items-center gap-6">
+                        <div className="relative">
+                            <Bell className="w-6 h-6 text-gray-600 fill-gray-600" />
+                        </div>
+                        <div className="text-right hidden md:block">
+                            <p className="text-sm font-bold text-emerald-500">Guarantee Money :</p>
+                            <p className="text-lg font-bold text-emerald-500">$0.00</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <div className="text-right hidden md:block">
+                                <p className="text-sm font-bold text-gray-900">Ankita Collection</p>
+                                <p className="text-xs text-gray-500 font-bold text-right">Seller</p>
+                            </div>
+                            <div className="w-10 h-10 rounded-full border border-gray-200 p-0.5">
+                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Ankita" alt="Avatar" className="w-full h-full rounded-full bg-gray-50" />
+                            </div>
+                        </div>
                     </div>
-                    <button className="btn-primary">
-                        <Box className="w-5 h-5 mr-2 inline" />
-                        Create Shipment
-                    </button>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                    <div className="lg:col-span-3 space-y-6">
-                        {/* Active Shipments */}
-                        <div className="glass-card overflow-hidden">
-                            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-                                <h3 className="font-bold text-gray-900 flex items-center gap-2">
-                                    <Truck className="w-5 h-5 text-primary-600" />
-                                    Active Shipments
-                                </h3>
-                                <div className="flex bg-gray-100 p-1 rounded-lg text-xs font-semibold">
-                                    <button className="px-3 py-1 bg-white shadow rounded text-primary-600">All (12)</button>
-                                    <button className="px-3 py-1 rounded text-gray-500">In Transit (8)</button>
-                                    <button className="px-3 py-1 rounded text-gray-500">Delivered (4)</button>
+                <div className="text-center py-8">
+                    <h1 className="text-4xl font-black text-gray-900 mb-2">Premium Packages for Sellers</h1>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 px-4 md:px-12 items-start">
+                    {/* Silver Shop Card - Asymmetric Shape */}
+                    <div className="relative group transition-all duration-500 hover:-translate-y-2 hover:rotate-1">
+                        <div className="absolute inset-0 bg-gray-900 rounded-[3rem] translate-y-4 translate-x-4 opacity-10 group-hover:translate-y-6 group-hover:translate-x-6 transition-transform duration-500 rounded-br-[5rem] rounded-tl-[1rem]" />
+
+                        <div className="relative h-full bg-gradient-to-br from-white to-gray-50 rounded-[2rem] rounded-br-[5rem] rounded-tl-[1rem] border-2 border-gray-100 p-8 shadow-xl overflow-hidden">
+                            {/* Decorative blobs */}
+                            <div className="absolute -top-20 -right-20 w-40 h-40 bg-gray-100 rounded-full blur-2xl opacity-60" />
+                            <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-indigo-50 rounded-full blur-2xl opacity-60" />
+
+                            <div className="relative z-10 flex flex-col h-full items-center text-center">
+                                <div className="w-20 h-20 bg-gray-100 rounded-2xl flex items-center justify-center mb-6 shadow-inner rotate-3 group-hover:rotate-12 transition-transform duration-500">
+                                    <Award className="w-10 h-10 text-gray-400" strokeWidth={1.5} />
                                 </div>
-                            </div>
-                            <div className="divide-y divide-gray-100">
-                                {[
-                                    { id: 'PKG-1025', status: 'In Transit', origin: 'SF Warehouse', dest: 'New York, NY', carrier: 'FedEx', date: '2026-01-22' },
-                                    { id: 'PKG-1024', status: 'Out for Delivery', origin: 'NJ Hub', dest: 'Jersey City, NJ', carrier: 'UPS', date: '2026-01-21' },
-                                    { id: 'PKG-1023', status: 'Processing', origin: 'Main Warehouse', dest: 'Los Angeles, CA', carrier: 'DHL', date: '2026-01-20' },
-                                    { id: 'PKG-1022', status: 'In Transit', origin: 'TX Center', dest: 'Austin, TX', carrier: 'Local', date: '2026-01-20' },
-                                ].map((pkg, idx) => (
-                                    <div key={idx} className="p-6 hover:bg-gray-50/50 transition-colors group">
-                                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                                            <div className="flex items-start gap-4">
-                                                <div className="p-3 bg-primary-50 rounded-2xl group-hover:bg-primary-100 transition-colors">
-                                                    <Package className="w-6 h-6 text-primary-600" />
-                                                </div>
-                                                <div>
-                                                    <p className="font-bold text-gray-900">{pkg.id}</p>
-                                                    <p className="text-xs text-gray-500 flex items-center gap-1">
-                                                        <Calendar className="w-3 h-3" /> {pkg.date}
-                                                    </p>
-                                                    <div className="mt-2 flex items-center gap-2">
-                                                        <span className="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">{pkg.carrier}</span>
-                                                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${pkg.status === 'Out for Delivery' ? 'bg-success-100 text-success-700' :
-                                                                pkg.status === 'In Transit' ? 'bg-blue-100 text-blue-700' : 'bg-warning-100 text-warning-700'
-                                                            }`}>{pkg.status}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
 
-                                            <div className="flex flex-1 items-center gap-4 max-w-md">
-                                                <div className="shrink-0 text-center">
-                                                    <p className="text-xs font-semibold text-gray-400 uppercase">Origin</p>
-                                                    <p className="text-sm font-bold text-gray-700">{pkg.origin}</p>
-                                                </div>
-                                                <div className="flex-1 h-px bg-dashed border-t-2 border-gray-200 relative">
-                                                    <Truck className={`w-4 h-4 text-primary-500 absolute top-1/2 -translate-y-1/2 transition-all duration-1000 ${pkg.status === 'In Transit' ? 'left-1/2' : 'left-[80%]'}`} />
-                                                </div>
-                                                <div className="shrink-0 text-center text-right">
-                                                    <p className="text-xs font-semibold text-gray-400 uppercase">Destination</p>
-                                                    <p className="text-sm font-bold text-gray-700">{pkg.dest}</p>
-                                                </div>
-                                            </div>
+                                <h3 className="text-lg font-bold text-gray-500 uppercase tracking-widest mb-1">Silver Shop</h3>
+                                <h2 className="text-5xl font-black text-gray-900 mb-8 tracking-tighter">Free</h2>
 
-                                            <button className="p-2 hover:bg-primary-50 rounded-xl text-primary-600 transition-all self-end md:self-center">
-                                                <ExternalLink className="w-5 h-5" />
-                                            </button>
+                                <div className="w-full space-y-4 mb-8 text-left bg-white/60 p-6 rounded-3xl border border-gray-100 backdrop-blur-sm">
+                                    <div className="flex items-center gap-3 text-gray-700 font-bold">
+                                        <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
+                                            <Check className="w-3.5 h-3.5 text-gray-600" strokeWidth={3} />
                                         </div>
+                                        <span className="text-sm">5,000 Product Uploads</span>
                                     </div>
-                                ))}
+                                    <div className="flex items-center gap-3 text-gray-700 font-bold">
+                                        <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
+                                            <Check className="w-3.5 h-3.5 text-gray-600" strokeWidth={3} />
+                                        </div>
+                                        <span className="text-sm">Max Profit 10%</span>
+                                    </div>
+                                </div>
+
+                                <button className="mt-auto w-full py-4 rounded-xl bg-gray-900 text-white font-bold shadow-lg hover:shadow-xl hover:bg-black transition-all active:scale-95">
+                                    Get Started
+                                </button>
                             </div>
                         </div>
                     </div>
 
-                    <div className="space-y-6">
-                        <div className="glass-card p-6">
-                            <h4 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                                <Truck className="w-4 h-4 text-primary-600" />
-                                Carrier Performance
-                            </h4>
-                            <div className="space-y-4">
-                                {[
-                                    { name: 'FedEx', rate: 98.5, time: '1.2 days' },
-                                    { name: 'UPS', rate: 96.2, time: '2.5 days' },
-                                    { name: 'DHL', rate: 94.8, time: '3.1 days' },
-                                ].map((carrier, idx) => (
-                                    <div key={idx} className="p-3 bg-gray-50 rounded-xl">
-                                        <div className="flex justify-between items-center mb-1">
-                                            <span className="text-sm font-bold text-gray-700">{carrier.name}</span>
-                                            <span className="text-xs font-bold text-success-600">{carrier.rate}%</span>
+                    {/* Platinum Shop Card - Center Focus */}
+                    <div className="relative group transition-all duration-500 hover:-translate-y-3 z-10">
+                        {/* Glowing Background */}
+                        <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-[3rem] blur-xl opacity-20 group-hover:opacity-40 transition-opacity duration-500" />
+
+                        <div className="relative h-full bg-gradient-to-br from-yellow-50 to-orange-50 rounded-[3rem] border-4 border-white p-8 shadow-2xl overflow-hidden ring-1 ring-black/5">
+
+                            <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-yellow-400 to-orange-500" />
+
+                            <div className="relative z-10 flex flex-col h-full items-center text-center">
+                                <div className="absolute top-4 right-6">
+                                    <span className="bg-yellow-100 text-yellow-800 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wide border border-yellow-200">Popular</span>
+                                </div>
+
+                                <div className="w-24 h-24 bg-gradient-to-br from-yellow-100 to-orange-100 rounded-3xl flex items-center justify-center mb-6 shadow-lg shadow-yellow-500/10 group-hover:scale-110 transition-transform duration-500">
+                                    <Award className="w-12 h-12 text-yellow-600 drop-shadow-sm" strokeWidth={1.5} />
+                                </div>
+
+                                <h3 className="text-lg font-bold text-yellow-800 uppercase tracking-widest mb-1">Platinum Shop</h3>
+                                <h2 className="text-6xl font-black text-gray-900 mb-8 tracking-tighter drop-shadow-sm">
+                                    <span className="text-3xl align-top opacity-50">$</span>499
+                                </h2>
+
+                                <div className="w-full space-y-4 mb-8 text-left bg-white/80 p-6 rounded-3xl border border-yellow-100 shadow-sm backdrop-blur-md">
+                                    <div className="flex items-center gap-3 text-gray-800 font-bold">
+                                        <div className="w-6 h-6 rounded-full bg-yellow-400 flex items-center justify-center shrink-0 shadow-sm">
+                                            <Check className="w-3.5 h-3.5 text-yellow-900" strokeWidth={3} />
                                         </div>
-                                        <p className="text-[10px] text-gray-500">Avg Delivery: {carrier.time}</p>
+                                        <span className="text-sm">5,000 Product Uploads</span>
                                     </div>
-                                ))}
+                                    <div className="flex items-center gap-3 text-gray-800 font-bold">
+                                        <div className="w-6 h-6 rounded-full bg-yellow-400 flex items-center justify-center shrink-0 shadow-sm">
+                                            <Check className="w-3.5 h-3.5 text-yellow-900" strokeWidth={3} />
+                                        </div>
+                                        <span className="text-sm">Max Profit 15%</span>
+                                    </div>
+                                </div>
+
+                                <button className="mt-auto w-full py-4 rounded-xl bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 transition-all hover:scale-[1.02] active:scale-95">
+                                    Already Purchased
+                                </button>
                             </div>
                         </div>
+                    </div>
 
-                        <div className="premium-card p-6 bg-gradient-to-br from-indigo-500 to-purple-600 text-white">
-                            <Box className="w-8 h-8 opacity-50 mb-4" />
-                            <h4 className="font-bold mb-1">Quick Tracking</h4>
-                            <p className="text-xs text-white/80 mb-4 focus:outline-none">Enter tracking ID for instant info</p>
-                            <div className="relative">
-                                <input
-                                    type="text"
-                                    placeholder="Order or PKG ID"
-                                    className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-white/50 placeholder:text-white/50"
-                                />
-                                <button className="absolute right-2 top-1/2 -translate-y-1/2 p-1 bg-white/20 rounded-lg">
-                                    <ChevronRight className="w-4 h-4" />
+                    {/* Diamond Shop Card - Asymmetric Shape Inverted */}
+                    <div className="relative group transition-all duration-500 hover:-translate-y-2 hover:-rotate-1">
+                        <div className="absolute inset-0 bg-gray-900 rounded-[3rem] translate-y-4 -translate-x-4 opacity-10 group-hover:translate-y-6 group-hover:-translate-x-6 transition-transform duration-500 rounded-bl-[5rem] rounded-tr-[1rem]" />
+
+                        <div className="relative h-full bg-gradient-to-br from-rose-50 to-pink-50 rounded-[2rem] rounded-bl-[5rem] rounded-tr-[1rem] border-2 border-rose-100 p-8 shadow-xl overflow-hidden">
+                            {/* Decorative blobs */}
+                            <div className="absolute -top-20 -right-20 w-40 h-40 bg-pink-100 rounded-full blur-2xl opacity-60" />
+                            <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-rose-100 rounded-full blur-2xl opacity-60" />
+
+                            <div className="relative z-10 flex flex-col h-full items-center text-center">
+                                <div className="w-20 h-20 bg-rose-100 rounded-2xl flex items-center justify-center mb-6 shadow-inner -rotate-3 group-hover:-rotate-12 transition-transform duration-500">
+                                    <Award className="w-10 h-10 text-rose-500" strokeWidth={1.5} />
+                                </div>
+
+                                <h3 className="text-lg font-bold text-rose-800 uppercase tracking-widest mb-1">Diamond Shop</h3>
+                                <h2 className="text-5xl font-black text-gray-900 mb-2 tracking-tighter">
+                                    <span className="text-2xl align-top opacity-50">$</span>999
+                                </h2>
+                                <p className="text-xs text-rose-600 font-bold mb-6 max-w-[150px]">Auto-upgrades on sales volume</p>
+
+                                <div className="w-full space-y-4 mb-8 text-left bg-white/60 p-6 rounded-3xl border border-rose-100 backdrop-blur-sm">
+                                    <div className="flex items-center gap-3 text-gray-800 font-bold">
+                                        <div className="w-6 h-6 rounded-full bg-rose-300 flex items-center justify-center shrink-0">
+                                            <Check className="w-3.5 h-3.5 text-rose-900" strokeWidth={3} />
+                                        </div>
+                                        <span className="text-sm">10,000 Product Uploads</span>
+                                    </div>
+                                    <div className="flex items-center gap-3 text-gray-800 font-bold">
+                                        <div className="w-6 h-6 rounded-full bg-rose-300 flex items-center justify-center shrink-0">
+                                            <Check className="w-3.5 h-3.5 text-rose-900" strokeWidth={3} />
+                                        </div>
+                                        <span className="text-sm">Max Profit 20%</span>
+                                    </div>
+                                </div>
+
+                                <button className="mt-auto w-full py-4 rounded-xl bg-rose-500 text-white font-bold shadow-lg shadow-rose-500/20 hover:shadow-rose-500/40 hover:bg-rose-600 transition-all active:scale-95">
+                                    Already Purchased
                                 </button>
                             </div>
                         </div>

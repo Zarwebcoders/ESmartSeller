@@ -1,108 +1,127 @@
 'use client';
 
 import Shell from '@/components/layout/Shell';
-import { Settings, Store, Globe, Bell, Shield, Palette, Save, Camera, Smartphone } from 'lucide-react';
+import { Save, Image as ImageIcon, ExternalLink, Sparkles } from 'lucide-react';
 
 export default function SettingsPage() {
     return (
         <Shell>
-            <div className="space-y-8 max-w-5xl mx-auto">
-                <div>
-                    <h2 className="text-3xl font-bold text-gray-900">Shop Setting</h2>
-                    <p className="text-gray-600 focus:outline-none">Manage your store profile and configuration</p>
+            <div className="max-w-4xl mx-auto space-y-8 animate-fadeIn">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-gray-900 via-indigo-800 to-gray-900 animate-gradient">
+                            Shop Settings
+                            <a href="#" className="ml-3 text-sm font-bold text-primary-600 hover:text-primary-700 hover:underline inline-flex items-center transition-all hover:translate-x-1">
+                                (Visit Shop) <ExternalLink className="w-3 h-3 ml-1" />
+                            </a>
+                        </h2>
+                        <p className="text-gray-500 font-medium mt-1">Configure your store&apos;s identity and appearances</p>
+                    </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                    {/* Sidebar Tabs */}
-                    <div className="md:col-span-1 space-y-2">
-                        {[
-                            { name: 'Profile', icon: Store, active: true },
-                            { name: 'Regional', icon: Globe, active: false },
-                            { name: 'Notifications', icon: Bell, active: false },
-                            { name: 'Security', icon: Shield, active: false },
-                            { name: 'Appearance', icon: Palette, active: false },
-                        ].map((tab, idx) => (
-                            <button
-                                key={idx}
-                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${tab.active
-                                    ? 'bg-primary-500 text-white shadow-lg shadow-primary-200'
-                                    : 'text-gray-600 hover:bg-gray-100'
-                                    }`}
-                            >
-                                <tab.icon className="w-5 h-5" />
-                                {tab.name}
-                            </button>
-                        ))}
+                <div className="glass-card p-8 relative overflow-hidden group">
+                    {/* Decorative Background Elements */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-primary-100/50 rounded-full blur-[80px] -z-10 group-hover:bg-primary-200/50 transition-colors duration-700 pointer-events-none" />
+                    <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-100/50 rounded-full blur-[60px] -z-10 group-hover:bg-purple-200/50 transition-colors duration-700 pointer-events-none" />
+
+                    <div className="flex items-center gap-3 mb-8 pb-4 border-b border-gray-100">
+                        <div className="p-2 bg-gradient-to-br from-primary-500 to-indigo-600 rounded-lg text-white shadow-lg shadow-primary-500/30">
+                            <Sparkles className="w-5 h-5" />
+                        </div>
+                        <h4 className="text-xl font-bold text-gray-900">Basic Info</h4>
                     </div>
 
-                    {/* Main Content */}
-                    <div className="md:col-span-3 space-y-6">
-                        {/* Profile Section */}
-                        <div className="glass-card p-8">
-                            <div className="flex items-center gap-6 mb-8 pb-8 border-b border-gray-100">
-                                <div className="relative group">
-                                    <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl flex items-center justify-center border border-gray-200 overflow-hidden">
-                                        <Store className="w-10 h-10 text-gray-400" />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        {/* Shop Name */}
+                        <div className="group/field">
+                            <label className="block text-sm font-bold text-gray-700 mb-2 group-focus-within/field:text-primary-600 transition-colors">
+                                Shop Name <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                defaultValue="Ankita Collection"
+                                className="w-full px-5 py-4 bg-gray-50/50 border border-gray-200 rounded-2xl text-gray-900 font-medium focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 focus:bg-white transition-all shadow-sm hover:border-gray-300"
+                            />
+                        </div>
+
+                        {/* Shop Phone */}
+                        <div className="group/field">
+                            <label className="block text-sm font-bold text-gray-700 mb-2 group-focus-within/field:text-primary-600 transition-colors">
+                                Shop Phone
+                            </label>
+                            <input
+                                type="tel"
+                                placeholder="+1 (555) 000-0000"
+                                className="w-full px-5 py-4 bg-gray-50/50 border border-gray-200 rounded-2xl text-gray-900 font-medium focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 focus:bg-white transition-all shadow-sm hover:border-gray-300"
+                            />
+                        </div>
+
+                        {/* Shop Address */}
+                        <div className="group/field">
+                            <label className="block text-sm font-bold text-gray-700 mb-2 group-focus-within/field:text-primary-600 transition-colors">
+                                Shop Address <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                defaultValue="Dcfjk hkk"
+                                className="w-full px-5 py-4 bg-gray-50/50 border border-gray-200 rounded-2xl text-gray-900 font-medium focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 focus:bg-white transition-all shadow-sm hover:border-gray-300"
+                            />
+                        </div>
+
+                        {/* Meta Title */}
+                        <div className="group/field">
+                            <label className="block text-sm font-bold text-gray-700 mb-2 group-focus-within/field:text-primary-600 transition-colors">
+                                Meta Title <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                defaultValue="Ghjk"
+                                className="w-full px-5 py-4 bg-gray-50/50 border border-gray-200 rounded-2xl text-gray-900 font-medium focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 focus:bg-white transition-all shadow-sm hover:border-gray-300"
+                            />
+                        </div>
+
+                        {/* Shop Logo - Full Width */}
+                        <div className="group/field md:col-span-2">
+                            <label className="block text-sm font-bold text-gray-700 mb-2">Shop Logo</label>
+                            <div className="flex gap-6 items-start">
+                                <div className="w-24 h-24 rounded-2xl bg-white border-2 border-dashed border-gray-300 flex items-center justify-center relative overflow-hidden group/image hover:border-primary-500 transition-colors shadow-sm">
+                                    <div className="absolute inset-0 bg-gray-50 flex flex-col items-center justify-center text-gray-400 group-hover/image:text-primary-500 transition-colors">
+                                        <ImageIcon className="w-8 h-8 mb-1" />
+                                        <span className="text-[10px] font-bold uppercase tracking-wider">Preview</span>
                                     </div>
-                                    <button className="absolute -bottom-2 -right-2 p-2 bg-primary-500 text-white rounded-xl shadow-lg hover:scale-110 transition-transform">
-                                        <Camera className="w-4 h-4" />
-                                    </button>
                                 </div>
-                                <div>
-                                    <h4 className="text-lg font-bold text-gray-900">Store Logo & Info</h4>
-                                    <p className="text-sm text-gray-500">Update your shop&apos;s visual identity</p>
+                                <div className="flex-1">
+                                    <div className="relative">
+                                        <input
+                                            type="file"
+                                            className="w-full text-sm text-gray-500 file:mr-4 file:py-3 file:px-6 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 cursor-pointer border border-gray-200 rounded-2xl bg-white py-3 pl-3 shadow-sm transition-all hover:border-gray-300"
+                                        />
+                                    </div>
+                                    <p className="text-xs text-gray-400 mt-2 font-medium">
+                                        Supported formats: JPG, PNG, WEBP. Max size: 2MB.
+                                    </p>
                                 </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-gray-700">Shop Name</label>
-                                    <input type="text" defaultValue="Demo Store" className="input-field" />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-gray-700">Tagline</label>
-                                    <input type="text" defaultValue="Smart E-Commerce Management" className="input-field" />
-                                </div>
-                                <div className="md:col-span-2 space-y-2">
-                                    <label className="text-sm font-semibold text-gray-700">Store Description</label>
-                                    <textarea rows={4} className="input-field py-3" defaultValue="Providing high-quality products to our customers with excellence in service."></textarea>
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-gray-700">Business Email</label>
-                                    <input type="email" defaultValue="contact@demostore.com" className="input-field" />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-gray-700">Phone Number</label>
-                                    <input type="tel" defaultValue="+1 (555) 001-2233" className="input-field" />
-                                </div>
-                            </div>
-
-                            <div className="mt-8 flex justify-end">
-                                <button className="btn-primary px-8">
-                                    <Save className="w-4 h-4 mr-2 inline" />
-                                    Save Changes
-                                </button>
                             </div>
                         </div>
 
-                        {/* Store Status */}
-                        <div className="glass-card p-6 border-l-4 border-success-500">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                    <div className="p-3 bg-success-50 text-success-600 rounded-xl">
-                                        <Smartphone className="w-6 h-6" />
-                                    </div>
-                                    <div>
-                                        <h4 className="font-bold text-gray-900">Store Visibility</h4>
-                                        <p className="text-sm text-gray-500">Your store is currently public and accepting orders</p>
-                                    </div>
-                                </div>
-                                <label className="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" className="sr-only peer" defaultChecked />
-                                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-success-500"></div>
-                                </label>
-                            </div>
+                        {/* Meta Description - Full Width */}
+                        <div className="group/field md:col-span-2">
+                            <label className="block text-sm font-bold text-gray-700 mb-2 group-focus-within/field:text-primary-600 transition-colors">
+                                Meta Description <span className="text-red-500">*</span>
+                            </label>
+                            <textarea
+                                rows={4}
+                                defaultValue="5525252414125253636"
+                                className="w-full px-5 py-4 bg-gray-50/50 border border-gray-200 rounded-2xl text-gray-900 font-medium focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 focus:bg-white transition-all shadow-sm hover:border-gray-300 resize-none"
+                            />
                         </div>
+                    </div>
+
+                    <div className="pt-8 flex justify-end">
+                        <button className="px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-2xl font-bold text-lg shadow-xl shadow-blue-500/20 transition-all transform hover:scale-[1.02] active:scale-[0.98] group flex items-center gap-2">
+                            <Save className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+                            Save Changes
+                        </button>
                     </div>
                 </div>
             </div>

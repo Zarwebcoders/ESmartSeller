@@ -14,45 +14,56 @@ export default function ProductsPage() {
         <Shell>
             <div className="space-y-8">
                 {/* Header Section */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-gray-100">
                     <div>
-                        <h2 className="text-3xl font-bold text-gray-900">Products</h2>
-                        <p className="text-gray-600 focus:outline-none">Manage your inventory and product listings</p>
+                        <h2 className="text-4xl font-black text-gray-900 tracking-tight mb-2">
+                            Products
+                            <span className="text-primary-500">.</span>
+                        </h2>
+                        <p className="text-gray-500 font-medium text-lg">Manage your inventory and product listings</p>
                     </div>
-                    <button className="btn-primary w-full md:w-auto">
-                        <Plus className="w-5 h-5 mr-2 inline" />
-                        Add New Product
+                    <button className="group relative overflow-hidden bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-bold py-3 px-6 rounded-xl shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-300">
+                        <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+                        <span className="relative flex items-center gap-2">
+                            <Plus className="w-5 h-5 bg-white/20 rounded-md p-0.5" strokeWidth={3} />
+                            Add New Product
+                        </span>
                     </button>
                 </div>
 
-                {/* Filters & Search */}
-                <div className="glass-card p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-                    <div className="relative w-full md:w-96">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                {/* Filters & Search - Floating Bar */}
+                <div className="bg-white rounded-2xl p-2 pr-3 shadow-lg border border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 sticky top-4 z-20">
+                    <div className="relative w-full md:max-w-md group">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <Search className="h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                        </div>
                         <input
                             type="text"
                             placeholder="Search products..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                            className="block w-full pl-11 pr-4 py-3 bg-gray-50 border-transparent text-gray-900 placeholder-gray-500 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
                         />
                     </div>
-                    <div className="flex items-center gap-2 w-full md:w-auto">
-                        <button className="btn-secondary flex-1 md:flex-none">
-                            <Filter className="w-4 h-4 mr-2 inline" />
+
+                    <div className="flex items-center gap-3 w-full md:w-auto px-2">
+                        <button className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm">
+                            <Filter className="w-4 h-4 text-gray-500" />
                             Filters
                         </button>
-                        <div className="h-10 w-[1px] bg-gray-200 mx-2 hidden md:block"></div>
-                        <div className="flex bg-gray-100 p-1 rounded-lg">
+
+                        <div className="h-8 w-[2px] bg-gray-100 mx-1 hidden md:block" />
+
+                        <div className="flex bg-gray-100/80 p-1.5 rounded-xl gap-1">
                             <button
                                 onClick={() => setViewMode('grid')}
-                                className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white shadow text-primary-600' : 'text-gray-400'}`}
+                                className={`p-2 rounded-lg transition-all duration-300 ${viewMode === 'grid' ? 'bg-white shadow-md text-indigo-600 scale-105' : 'text-gray-400 hover:text-gray-600'}`}
                             >
                                 <Grid className="w-5 h-5" />
                             </button>
                             <button
                                 onClick={() => setViewMode('list')}
-                                className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-white shadow text-primary-600' : 'text-gray-400'}`}
+                                className={`p-2 rounded-lg transition-all duration-300 ${viewMode === 'list' ? 'bg-white shadow-md text-indigo-600 scale-105' : 'text-gray-400 hover:text-gray-600'}`}
                             >
                                 <List className="w-5 h-5" />
                             </button>

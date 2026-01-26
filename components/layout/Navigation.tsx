@@ -49,11 +49,10 @@ export default function Navigation() {
     const pathname = usePathname();
 
     return (
-        <nav className="flex flex-col gap-6 p-4">
+        <nav className="flex flex-col gap-8 px-4 py-6">
             {groups.map((group) => (
-                <div key={group.name} className="space-y-1">
-                    <p className="px-4 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold mb-3 flex items-center gap-2">
-                        <Circle className="w-1.5 h-1.5 fill-current" />
+                <div key={group.name} className="space-y-2">
+                    <p className="px-4 text-[11px] uppercase tracking-wider text-gray-400 font-bold mb-3 flex items-center gap-2">
                         {group.name}
                     </p>
                     <div className="space-y-1">
@@ -65,32 +64,18 @@ export default function Navigation() {
                                 <Link
                                     key={item.name}
                                     href={item.href}
-                                    className={`relative flex items-center justify-between group px-4 py-3 rounded-xl font-semibold transition-all duration-300 ${isActive
-                                        ? 'text-white'
-                                        : 'text-gray-500 hover:text-primary-600 hover:bg-white/50'
+                                    className={`relative flex items-center justify-between group px-4 py-2.5 rounded-xl font-medium transition-all duration-200 ${isActive
+                                        ? 'bg-primary-50 text-primary-700'
+                                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                                         }`}
                                 >
-                                    {/* Active Background Pill */}
-                                    {isActive && (
-                                        <div className="absolute inset-0 bg-gradient-to-r from-primary-600 to-purple-600 rounded-xl shadow-lg shadow-primary-500/30 -z-10 animate-scale-in" />
-                                    )}
-
                                     <div className="flex items-center gap-3 relative z-10">
-                                        <div className={`p-1.5 rounded-lg transition-transform duration-300 group-hover:scale-110 ${isActive ? 'bg-white/20' : 'bg-gray-100/50 group-hover:bg-primary-50'
-                                            }`}>
-                                            <Icon className={`w-4.5 h-4.5 ${isActive ? 'text-white' : 'text-gray-400 group-hover:text-primary-600'}`} />
-                                        </div>
-                                        <span className="text-sm tracking-tight">{item.name}</span>
+                                        <Icon className={`w-5 h-5 transition-colors ${isActive ? 'text-primary-600' : 'text-gray-400 group-hover:text-gray-600'}`} strokeWidth={2} />
+                                        <span className="text-sm">{item.name}</span>
                                     </div>
 
                                     {isActive && (
-                                        <div className="relative z-10">
-                                            <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
-                                        </div>
-                                    )}
-
-                                    {!isActive && (
-                                        <ChevronRight className="w-4 h-4 text-gray-300 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                                        <div className="w-1.5 h-1.5 bg-primary-600 rounded-full" />
                                     )}
                                 </Link>
                             );
