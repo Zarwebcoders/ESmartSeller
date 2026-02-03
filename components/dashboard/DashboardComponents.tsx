@@ -454,7 +454,7 @@ export function SoldAmountCard() {
                                 <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
                                 Daily Sales
                             </h4>
-                            <p className="text-[10px] text-gray-400 font-bold uppercase mt-1">Today's Performance</p>
+                            <p className="text-[10px] text-gray-400 font-bold uppercase mt-1">Today&apos;s Performance</p>
                         </div>
                         <div className="text-right">
                             <div className="text-4xl font-black text-gray-900">$1,240</div>
@@ -550,7 +550,7 @@ export function TodaysViewsCard() {
                 <div className="flex items-center justify-between mb-10">
                     <div>
                         <p className="text-gray-500 font-bold text-xs uppercase tracking-widest">Page Views</p>
-                        <h3 className="text-2xl font-black text-gray-900 mt-1">Today's Performance</h3>
+                        <h3 className="text-2xl font-black text-gray-900 mt-1">Today&apos;s Performance</h3>
                     </div>
                     <div className="relative">
                         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg group-hover:rotate-12 transition-transform duration-500">

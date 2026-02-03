@@ -325,7 +325,7 @@ export default function OrdersManagement() {
                                                 </div>
                                                 <p className="text-gray-500 font-medium text-lg mb-2">No orders found</p>
                                                 <p className="text-gray-400 text-sm max-w-md">
-                                                    Try adjusting your search or filter to find what you're looking for.
+                                                    Try adjusting your search or filter to find what you&apos;re looking for.
                                                 </p>
                                             </motion.div>
                                         </td>
