@@ -1,9 +1,45 @@
 'use client';
 
+import { useState } from 'react';
 import Shell from '@/components/layout/Shell';
-import { Bell, Shield, Award, Check, Package } from 'lucide-react';
+import { Bell, Shield, Award, Check, Package, Lock, Loader2 } from 'lucide-react';
+import api from '@/lib/api';
+import { toast } from 'sonner';
 
 export default function PackagesPage() {
+    const [passwordPrompt, setPasswordPrompt] = useState(false);
+    const [selectedPackage, setSelectedPackage] = useState<{ id: string, price: number } | null>(null);
+    const [transPassword, setTransPassword] = useState('');
+    const [processLoading, setProcessLoading] = useState(false);
+
+    const initiatePurchase = (pkgId: string, price: number) => {
+        setSelectedPackage({ id: pkgId, price });
+        setPasswordPrompt(true);
+    };
+
+    const handlePurchaseSubmit = async () => {
+        setProcessLoading(true);
+        try {
+            // Note: Sending packageId. Ensure backend handles 'silver', 'platinum' etc or maps them.
+            // Backend currently expects 'packageId' to be an ObjectId if using findById, 
+            // OR we update backend to handle string codes if we use static packages.
+            // For now assuming we send the string and might need to adjust backend or send a mock ID.
+            const { data } = await api.post('/packages/purchase', {
+                packageId: selectedPackage?.id, // This might need to be a real MongoDB ID if backend looks up DB
+                trans_password: transPassword
+            });
+            if (data.success) {
+                toast.success('Package purchased successfully!');
+                setPasswordPrompt(false);
+                setTransPassword('');
+            }
+        } catch (error: any) {
+            console.error(error);
+            toast.error(error.response?.data?.message || 'Purchase failed');
+        } finally {
+            setProcessLoading(false);
+        }
+    };
     return (
         <Shell>
             <div className="space-y-8 max-w-[1600px] mx-auto font-sans">
@@ -73,8 +109,10 @@ export default function PackagesPage() {
                                     </div>
                                 </div>
 
-                                <button className="mt-auto w-full py-4 rounded-xl bg-gray-900 text-white font-bold shadow-lg hover:shadow-xl hover:bg-black transition-all active:scale-95">
-                                    Get Started
+                                <button
+                                    onClick={() => initiatePurchase('silver', 0)}
+                                    className="mt-auto w-full py-4 rounded-xl bg-gray-900 text-white font-bold shadow-lg hover:shadow-xl hover:bg-black transition-all active:scale-95">
+                                    Get Started (Free)
                                 </button>
                             </div>
                         </div>
@@ -118,8 +156,10 @@ export default function PackagesPage() {
                                     </div>
                                 </div>
 
-                                <button className="mt-auto w-full py-4 rounded-xl bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 transition-all hover:scale-[1.02] active:scale-95">
-                                    Already Purchased
+                                <button
+                                    onClick={() => initiatePurchase('platinum', 499)}
+                                    className="mt-auto w-full py-4 rounded-xl bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 transition-all hover:scale-[1.02] active:scale-95">
+                                    Purchase Platinum
                                 </button>
                             </div>
                         </div>
@@ -160,14 +200,61 @@ export default function PackagesPage() {
                                     </div>
                                 </div>
 
-                                <button className="mt-auto w-full py-4 rounded-xl bg-rose-500 text-white font-bold shadow-lg shadow-rose-500/20 hover:shadow-rose-500/40 hover:bg-rose-600 transition-all active:scale-95">
-                                    Already Purchased
+                                <button
+                                    onClick={() => initiatePurchase('diamond', 999)}
+                                    className="mt-auto w-full py-4 rounded-xl bg-rose-500 text-white font-bold shadow-lg shadow-rose-500/20 hover:shadow-rose-500/40 hover:bg-rose-600 transition-all active:scale-95">
+                                    Purchase Diamond
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            {/* Transaction Password Modal */}
+            {passwordPrompt && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fadeIn">
+                    <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl scale-100 animate-scaleIn relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-100/50 rounded-full blur-[40px] -z-10 pointer-events-none" />
+
+                        <div className="text-center mb-6">
+                            <div className="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center mx-auto mb-4 text-indigo-600 rotate-3">
+                                <Lock className="w-8 h-8" />
+                            </div>
+                            <h3 className="text-xl font-bold text-gray-900">Security Check</h3>
+                            <p className="text-sm text-gray-500 mt-1">Enter password to purchase <span className="font-bold text-indigo-600 capitalize">{selectedPackage?.id}</span></p>
+                        </div>
+
+                        <input
+                            type="password"
+                            autoFocus
+                            value={transPassword}
+                            onChange={(e) => setTransPassword(e.target.value)}
+                            placeholder="Enter Transaction Password"
+                            className="w-full px-5 py-4 bg-gray-50 border border-gray-200 rounded-xl text-center text-lg font-bold tracking-widest focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all mb-6"
+                        />
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <button
+                                onClick={() => {
+                                    setPasswordPrompt(false);
+                                    setTransPassword('');
+                                }}
+                                className="py-3 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl font-bold text-sm transition-all"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handlePurchaseSubmit}
+                                disabled={processLoading || !transPassword}
+                                className="py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-200 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                            >
+                                {processLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Confirm Purchase'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </Shell>
     );
 }

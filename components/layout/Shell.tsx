@@ -44,7 +44,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
                     {/* Footer / Profile Section */}
                     <div className="p-4 border-t border-gray-50">
-                        <button className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors group text-left">
+                        <button
+                            onClick={() => {
+                                // Clear any auth data (adjust key if needed)
+                                localStorage.removeItem('userInfo');
+                                localStorage.removeItem('token');
+                                // Redirect to login
+                                window.location.href = '/login';
+                            }}
+                            className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors group text-left"
+                        >
                             <div className="w-10 h-10 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center text-gray-700 font-bold border-2 border-white shadow-sm">
                                 DS
                             </div>

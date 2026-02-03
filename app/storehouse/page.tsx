@@ -1,122 +1,162 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Shell from '@/components/layout/Shell';
-import { Warehouse, ArrowUpRight, ArrowDownRight, Package, AlertTriangle, Activity } from 'lucide-react';
+import { Search, Loader2, Package, Plus, Check } from 'lucide-react';
+import api from '@/lib/api';
+import { toast } from 'sonner';
+import { motion, AnimatePresence } from 'framer-motion';
+
+interface Product {
+    _id: string;
+    id: string;
+    name: string;
+    description: string;
+    price: string | number;
+    selling_price: string | number;
+    profit: string | number;
+    category: string;
+    image: string;
+    created_at: string;
+}
 
 export default function StorehousePage() {
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [addingIds, setAddingIds] = useState<string[]>([]); // Track which products are being added
+
+    useEffect(() => {
+        fetchProducts();
+    }, []);
+
+    const fetchProducts = async () => {
+        setLoading(true);
+        try {
+            const { data } = await api.get('/products');
+            if (data.success) {
+                setProducts(data.data);
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error('Failed to load storehouse products');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const addToMyStore = async (product: Product) => {
+        const productId = product.id || product._id;
+        setAddingIds(prev => [...prev, String(productId)]);
+
+        try {
+            const { data } = await api.post('/products/add-to-store', {
+                product_id: productId
+            });
+
+            if (data.success) {
+                toast.success('Product added to your store!');
+            }
+        } catch (error: any) {
+            console.error(error);
+            toast.error(error.response?.data?.message || 'Failed to add product');
+        } finally {
+            setAddingIds(prev => prev.filter(id => id !== String(productId)));
+        }
+    };
+
+    const filteredProducts = products.filter(p =>
+        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.category.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
     return (
         <Shell>
-            <div className="space-y-8">
-                <div>
-                    <h2 className="text-3xl font-bold text-gray-900">Storehouse</h2>
-                    <p className="text-gray-600">Inventory locations and stock movement tracking</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div className="metric-card">
-                        <div className="flex items-center justify-between mb-2">
-                            <p className="text-sm font-medium text-gray-600">Total Items</p>
-                            <Package className="w-5 h-5 text-primary-600" />
-                        </div>
-                        <h3 className="text-3xl font-bold text-gray-900">12,458</h3>
-                        <p className="text-sm text-success-600 flex items-center mt-2">
-                            <ArrowUpRight className="w-4 h-4 mr-1" />
-                            +4.5% vs last week
-                        </p>
-                    </div>
-
-                    <div className="metric-card">
-                        <div className="flex items-center justify-between mb-2">
-                            <p className="text-sm font-medium text-gray-600">Low Stock Alerts</p>
-                            <AlertTriangle className="w-5 h-5 text-warning-600" />
-                        </div>
-                        <h3 className="text-3xl font-bold text-gray-900">24</h3>
-                        <p className="text-sm text-danger-600 flex items-center mt-2">
-                            <Activity className="w-4 h-4 mr-1" />
-                            Requires attention
-                        </p>
-                    </div>
-
-                    <div className="metric-card">
-                        <div className="flex items-center justify-between mb-2">
-                            <p className="text-sm font-medium text-gray-600">Incoming Stock</p>
-                            <ArrowUpRight className="w-5 h-5 text-success-600" />
-                        </div>
-                        <h3 className="text-3xl font-bold text-gray-900">1,200</h3>
-                        <p className="text-sm text-gray-500 mt-2">Expected by tomorrow</p>
-                    </div>
-
-                    <div className="metric-card">
-                        <div className="flex items-center justify-between mb-2">
-                            <p className="text-sm font-medium text-gray-600">Outgoing Stock</p>
-                            <ArrowDownRight className="w-5 h-5 text-indigo-600" />
-                        </div>
-                        <h3 className="text-3xl font-bold text-gray-900">842</h3>
-                        <p className="text-sm text-gray-500 mt-2">Being processed</p>
+            <div className="max-w-[1600px] mx-auto space-y-8 pb-12">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div>
+                        <h2 className="text-3xl font-black text-gray-900">Storehouse</h2>
+                        <p className="text-gray-600 mt-2">Browse the global catalog and add products to your store.</p>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div className="lg:col-span-2 glass-card p-6">
-                        <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                            <Warehouse className="w-5 h-5 text-primary-600" />
-                            Warehouse Locations
-                        </h3>
-                        <div className="space-y-4">
-                            {[
-                                { name: 'Main Warehouse (A1)', capacity: 85, location: 'San Francisco, CA', items: 8450 },
-                                { name: 'East Coast Hub (B2)', capacity: 62, location: 'Newark, NJ', items: 3208 },
-                                { name: 'Regional Center (C1)', capacity: 45, location: 'Austin, TX', items: 800 },
-                            ].map((wh, idx) => (
-                                <div key={idx} className="p-4 border border-gray-100 rounded-2xl hover:bg-gray-50/50 transition-colors">
-                                    <div className="flex items-center justify-between mb-3">
-                                        <div>
-                                            <h4 className="font-bold text-gray-900">{wh.name}</h4>
-                                            <p className="text-sm text-gray-500">{wh.location}</p>
+                {/* Search */}
+                <div className="relative max-w-xl">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <input
+                        type="text"
+                        placeholder="Search global products..."
+                        value={searchQuery}
+                        style={{
+                            boxShadow: '0 0px 10px rgba(0, 0, 0, 0.5)',
+                        }}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                    />
+                </div>
+
+                {loading ? (
+                    <div className="flex flex-col items-center justify-center py-20 gap-4">
+                        <Loader2 className="w-12 h-12 text-indigo-600 animate-spin" />
+                        <p className="text-gray-500 font-bold">Loading catalog...</p>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {filteredProducts.map((product) => (
+                            <motion.div
+                                key={product._id}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                style={{
+                                    boxShadow: '0 0px 10px rgba(0, 0, 0, 0.5)',
+                                }}
+                                className="bg-white rounded-2xl p-4 shadow-2xl border border-gray-100 hover:shadow-lg transition-all group"
+                            >
+                                <div className="relative aspect-square rounded-xl bg-gray-50 overflow-hidden mb-4">
+                                    {product.image ? (
+                                        <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center">
+                                            <Package className="w-10 h-10 text-gray-300" />
                                         </div>
-                                        <div className="text-right">
-                                            <p className="font-bold text-gray-900">{wh.items.toLocaleString()} items</p>
-                                            <p className="text-xs text-gray-500">{wh.capacity}% full</p>
-                                        </div>
-                                    </div>
-                                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                                        <div
-                                            className={`h-full rounded-full transition-all duration-1000 ${wh.capacity > 80 ? 'bg-danger-500' : 'bg-primary-500'}`}
-                                            style={{ width: `${wh.capacity}%` }}
-                                        ></div>
+                                    )}
+                                    <div className="absolute top-2 right-2">
+                                        <span className="bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-xs font-bold text-gray-700 shadow-sm">
+                                            ₹{Number(product.price).toFixed(2)}
+                                        </span>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
-                    </div>
 
-                    <div className="glass-card p-6">
-                        <h3 className="text-xl font-bold text-gray-900 mb-6">Recent Activities</h3>
-                        <div className="space-y-6">
-                            {[
-                                { event: 'Stock In: Headphones', time: '2 mins ago', type: 'in' },
-                                { event: 'Stock Out: Smartwatch', time: '15 mins ago', type: 'out' },
-                                { event: 'Stock Adjusted: Camera', time: '45 mins ago', type: 'adj' },
-                                { event: 'New Item: Drone X5', time: '1 hour ago', type: 'new' },
-                                { event: 'Threshold Alert: Monitor', time: '3 hours ago', type: 'alert' },
-                            ].map((act, idx) => (
-                                <div key={idx} className="flex gap-4">
-                                    <div className={`mt-1 h-2 w-2 rounded-full shrink-0 ${act.type === 'in' ? 'bg-success-500' :
-                                            act.type === 'out' ? 'bg-primary-500' :
-                                                act.type === 'alert' ? 'bg-danger-500' : 'bg-warning-500'
-                                        }`}></div>
+                                <div className="space-y-3">
                                     <div>
-                                        <p className="text-sm font-medium text-gray-900">{act.event}</p>
-                                        <p className="text-xs text-gray-500">{act.time}</p>
+                                        <div className="text-xs font-bold text-indigo-500 uppercase mb-1">{product.category}</div>
+                                        <h3 className="font-bold text-gray-900 line-clamp-2 h-10 leading-snug">{product.name}</h3>
+                                    </div>
+
+                                    <div className="pt-3 border-t border-gray-50 flex items-center justify-between">
+                                        <div className="flex flex-col">
+                                            <span className="text-[10px] text-gray-400 font-bold uppercase">Profit</span>
+                                            <span className="text-emerald-600 font-black">+₹{product.profit}</span>
+                                        </div>
+
+                                        <button
+                                            onClick={() => addToMyStore(product)}
+                                            disabled={addingIds.includes(String(product.id || product._id))}
+                                            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                        >
+                                            {addingIds.includes(String(product.id || product._id)) ? (
+                                                <Loader2 className="w-4 h-4 animate-spin" />
+                                            ) : (
+                                                <Plus className="w-4 h-4" />
+                                            )}
+                                            Add
+                                        </button>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
-                        <button className="w-full mt-8 py-3 bg-gray-50 text-gray-600 font-semibold rounded-xl hover:bg-gray-100 transition-colors">
-                            View Full Log
-                        </button>
+                            </motion.div>
+                        ))}
                     </div>
-                </div>
+                )}
             </div>
         </Shell>
     );

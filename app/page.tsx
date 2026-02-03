@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Shell from '@/components/layout/Shell';
-import { Menu, Bell } from 'lucide-react';
+import { Menu, Bell, Briefcase, Calendar, CreditCard } from 'lucide-react';
 import {
     BlueStatCard,
     TotalSalesCard,
@@ -15,9 +15,57 @@ import {
     ActionCard
 } from '@/components/dashboard/DashboardComponents';
 import SalesStateChart from '@/components/dashboard/SalesStateChart';
-import { Briefcase, Calendar, Settings, CreditCard } from 'lucide-react';
+import api from '@/lib/api';
+import { toast } from 'sonner';
+
+interface DashboardStats {
+    totalProducts: number;
+    totalOrders: number;
+    totalSales: number;
+    guaranteeMoney: number;
+}
+
+interface UserProfile {
+    name: string;
+    role: string;
+    shop_name: string;
+}
 
 export default function DashboardPage() {
+    const [stats, setStats] = useState<DashboardStats>({
+        totalProducts: 0,
+        totalOrders: 0,
+        totalSales: 0,
+        guaranteeMoney: 0
+    });
+    const [user, setUser] = useState<UserProfile | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                // Fetch User Profile locally or from API if needed (localStorage has basic info)
+                const storedUser = localStorage.getItem('userInfo');
+                if (storedUser) {
+                    setUser(JSON.parse(storedUser));
+                }
+
+                // Fetch Dashboard Stats
+                const { data } = await api.get('/sellers/stats');
+                if (data.success) {
+                    setStats(data.stats);
+                }
+            } catch (error: any) {
+                console.error('Failed to fetch dashboard data:', error);
+                // toast.error('Failed to load dashboard data'); // Optional: don't spam toasts on load
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, []);
+
     return (
         <Shell>
             <div className="space-y-8 max-w-[1600px] mx-auto font-sans">
@@ -37,15 +85,15 @@ export default function DashboardPage() {
                         </div>
                         <div className="text-right">
                             <p className="text-sm font-bold text-success-600">Guarantee Money :</p>
-                            <p className="text-lg font-bold text-success-600">$0.00</p>
+                            <p className="text-lg font-bold text-success-600">${stats.guaranteeMoney.toFixed(2)}</p>
                         </div>
                         <div className="flex items-center gap-3">
                             <div className="text-right hidden md:block">
-                                <p className="text-sm font-bold text-gray-900">Ankita Collection</p>
-                                <p className="text-xs text-gray-500">Seller</p>
+                                <p className="text-sm font-bold text-gray-900">{user?.shop_name || 'My Shop'}</p>
+                                <p className="text-xs text-gray-500">{user?.name || 'Seller'}</p>
                             </div>
                             <div className="w-10 h-10 rounded-full border border-gray-200 p-0.5">
-                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Ankita" alt="Avatar" className="w-full h-full rounded-full bg-gray-50" />
+                                <img src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.name || 'User'}`} alt="Avatar" className="w-full h-full rounded-full bg-gray-50" />
                             </div>
                         </div>
                     </div>
@@ -56,22 +104,22 @@ export default function DashboardPage() {
                     <div className="lg:col-span-1">
                         <BlueStatCard
                             title="Products"
-                            value="62"
+                            value={stats.totalProducts.toString()}
                             icon={<Briefcase className="w-6 h-6 text-white" />}
                         />
                     </div>
                     <div className="lg:col-span-1">
                         <BlueStatCard
                             title="Total Order"
-                            value="23"
+                            value={stats.totalOrders.toString()}
                             icon={<Calendar className="w-6 h-6 text-white" />}
                         />
                     </div>
                     <div className="lg:col-span-2 row-span-2">
-                        <StoreProfileCard />
+                        <StoreProfileCard user={user} stats={stats} />
                     </div>
                     <div className="lg:col-span-2">
-                        <TotalSalesCard amount="$66709.04" />
+                        <TotalSalesCard amount={`$${stats.totalSales.toFixed(2)}`} />
                     </div>
                 </div>
 
@@ -135,4 +183,4 @@ export default function DashboardPage() {
     );
 }
 
-// Temporary Mock Data is handled inside components for now to match the static images request.
+// Mock Data removed. Using Real API.

@@ -207,7 +207,7 @@ export function TotalSalesCard({ amount }: { amount: string }) {
 }
 
 // Enhanced Store Profile Card with glass morphism
-export function StoreProfileCard() {
+export function StoreProfileCard({ user, stats }: { user: any; stats: any }) {
     return (
         <div className="h-full bg-gradient-to-br from-white to-gray-50 rounded-3xl shadow-xl relative overflow-hidden group">
             {/* Animated background gradient */}
@@ -243,7 +243,7 @@ export function StoreProfileCard() {
                 </div>
 
                 <h3 className="text-2xl font-black text-gray-900 mb-3 bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-                    Ankita Collection
+                    {user?.shop_name || 'Ankita Collection'}
                 </h3>
 
                 {/* Rating section */}
@@ -267,8 +267,8 @@ export function StoreProfileCard() {
                 {/* Stats row */}
                 <div className="grid grid-cols-3 gap-4 w-full mb-8">
                     {[
-                        { label: 'Products', value: '45', color: 'text-blue-600' },
-                        { label: 'Orders', value: '289', color: 'text-emerald-600' },
+                        { label: 'Products', value: stats?.totalProducts?.toString() || '0', color: 'text-blue-600' },
+                        { label: 'Orders', value: stats?.totalOrders?.toString() || '0', color: 'text-emerald-600' },
                         { label: 'Clients', value: '1.2K', color: 'text-purple-600' },
                     ].map((stat, i) => (
                         <div key={i} className="text-center group/stat cursor-pointer">

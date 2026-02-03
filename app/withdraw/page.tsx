@@ -1,13 +1,108 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Shell from '@/components/layout/Shell';
-import { Wallet, ArrowUpRight, ArrowDownRight, Clock, CheckCircle, CreditCard, Plus, ArrowRight } from 'lucide-react';
+import { Wallet, ArrowUpRight, ArrowDownRight, Clock, CheckCircle, CreditCard, Plus, ArrowRight, Lock, Loader2 } from 'lucide-react';
+import api from '@/lib/api';
+import { toast } from 'sonner';
 
 export default function WithdrawPage() {
     const [amount, setAmount] = useState('');
     const [activeTab, setActiveTab] = useState('withdraw');
     const [activeForm, setActiveForm] = useState('withdraw');
+
+    // New State for Real Data
+    const [balance, setBalance] = useState(0);
+    const [pendingWithdraw, setPendingWithdraw] = useState(0);
+    const [lastWithdraw, setLastWithdraw] = useState(0);
+    const [withdrawHistory, setWithdrawHistory] = useState([]);
+    const [rechargeHistory, setRechargeHistory] = useState([]);
+    const [guaranteeHistory, setGuaranteeHistory] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [passwordPrompt, setPasswordPrompt] = useState(false);
+    const [transPassword, setTransPassword] = useState('');
+    const [processLoading, setProcessLoading] = useState(false);
+    const [method, setMethod] = useState('bank'); // Default 'bank' or 'usdt' based on select
+
+    const handleWithdrawSubmit = async () => {
+        if (!amount || Number(amount) <= 0) {
+            toast.error('Please enter a valid amount');
+            return;
+        }
+
+        setProcessLoading(true);
+        try {
+            const { data } = await api.post('/withdrawals', {
+                amount: Number(amount),
+                trans_password: transPassword,
+                method: method
+            });
+            if (data.success) {
+                toast.success('Withdrawal request submitted!');
+                setPasswordPrompt(false);
+                setTransPassword('');
+                setAmount('');
+                // Refresh data
+                // window.location.reload(); // Simple refresh or re-fetch
+            }
+        } catch (error: any) {
+            console.error(error);
+            toast.error(error.response?.data?.message || 'Withdrawal failed');
+        } finally {
+            setProcessLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        const fetchWalletDetails = async () => {
+            try {
+                const res = await fetch('/api/withdrawals/wallet-details/info');
+                const data = await res.json();
+                if (data.success) {
+                    setBalance(data.data.balance);
+                    setPendingWithdraw(data.data.pendingWithdraw);
+                    setLastWithdraw(data.data.lastWithdraw);
+
+                    // Map Withdrawals
+                    setWithdrawHistory(data.data.transactions.withdrawals.map((tx: any) => ({
+                        id: tx._id, // You might want to format this
+                        amount: tx.amount,
+                        status: getStatusText(tx.status),
+                        date: new Date(tx.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                    })));
+
+                    // Map Recharges
+                    setRechargeHistory(data.data.transactions.recharge.map((tx: any) => ({
+                        id: tx.id || tx._id,
+                        amount: Number(tx.amount),
+                        status: tx.status === 1 ? 'success' : 'pending', // Assuming 1 is success
+                        date: new Date(tx.created_at || tx.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                    })));
+
+                    // Map Guarantee
+                    setGuaranteeHistory(data.data.transactions.guarantee.map((tx: any) => ({
+                        id: tx.id || tx._id,
+                        amount: tx.amount,
+                        status: tx.status === 1 ? 'approved' : 'pending',
+                        date: new Date(tx.created_at || tx.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                    })));
+                }
+            } catch (err) {
+                console.error("Failed to fetch wallet details", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchWalletDetails();
+    }, []);
+
+    const getStatusText = (status: number) => {
+        if (status === 0) return 'pending';
+        if (status === 1) return 'completed';
+        if (status === 2) return 'rejected';
+        return 'unknown';
+    };
 
     return (
         <Shell>
@@ -25,10 +120,10 @@ export default function WithdrawPage() {
                                 <Wallet className="w-32 h-32" />
                             </div>
                             <p className="text-sm font-medium text-white/80 mb-1">Available Balance</p>
-                            <h3 className="text-4xl font-bold mb-6">$12,845.50</h3>
+                            <h3 className="text-4xl font-bold mb-6">${balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h3>
                             <div className="flex items-center gap-4 text-xs">
-                                <div className="bg-white/20 px-3 py-1.5 rounded-full backdrop-blur-sm">Pending: $1,240.00</div>
-                                <div className="bg-white/20 px-3 py-1.5 rounded-full backdrop-blur-sm">Last: $4,500.00</div>
+                                <div className="bg-white/20 px-3 py-1.5 rounded-full backdrop-blur-sm">Pending: ${pendingWithdraw.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                <div className="bg-white/20 px-3 py-1.5 rounded-full backdrop-blur-sm">Last: ${lastWithdraw.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                             </div>
                         </div>
 
@@ -90,7 +185,7 @@ export default function WithdrawPage() {
                                 <div className="space-y-6 animate-fadeIn">
                                     <div className="text-center mb-2">
                                         <p className="text-sm font-bold text-gray-500 uppercase tracking-wide">Current Balance</p>
-                                        <h3 className="text-3xl font-black text-gray-900 mt-1">$12,845.50</h3>
+                                        <h3 className="text-3xl font-black text-gray-900 mt-1">${balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h3>
                                     </div>
 
                                     <div>
@@ -133,9 +228,12 @@ export default function WithdrawPage() {
                                         <div>
                                             <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Withdraw Type</label>
                                             <div className="relative">
-                                                <select className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-700 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all appearance-none cursor-pointer">
-                                                    <option>Card</option>
-                                                    <option>Cash</option>
+                                                <select
+                                                    value={method}
+                                                    onChange={(e) => setMethod(e.target.value)}
+                                                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-700 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all appearance-none cursor-pointer">
+                                                    <option value="bank">Card (Bank)</option>
+                                                    <option value="usdt">USDT</option>
                                                 </select>
                                                 <ArrowDownRight className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                                             </div>
@@ -151,9 +249,56 @@ export default function WithdrawPage() {
                                         />
                                     </div>
 
-                                    <button className="w-full py-4 bg-primary-600 hover:bg-primary-700 text-white rounded-2xl font-bold text-lg shadow-lg shadow-primary-200 transition-all transform active:scale-[0.98]">
+                                    <button
+                                        onClick={() => setPasswordPrompt(true)}
+                                        className="w-full py-4 bg-primary-600 hover:bg-primary-700 text-white rounded-2xl font-bold text-lg shadow-lg shadow-primary-200 transition-all transform active:scale-[0.98]">
                                         Proceed to Withdraw
                                     </button>
+                                </div>
+                            )}
+
+                            {/* Transaction Password Modal */}
+                            {passwordPrompt && (
+                                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fadeIn">
+                                    <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl scale-100 animate-scaleIn relative overflow-hidden">
+                                        <div className="absolute top-0 right-0 w-32 h-32 bg-primary-100/50 rounded-full blur-[40px] -z-10 pointer-events-none" />
+
+                                        <div className="text-center mb-6">
+                                            <div className="w-16 h-16 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto mb-4 text-primary-600 rotate-3">
+                                                <Lock className="w-8 h-8" />
+                                            </div>
+                                            <h3 className="text-xl font-bold text-gray-900">Security Check</h3>
+                                            <p className="text-sm text-gray-500 mt-1">Enter your transaction password to confirm</p>
+                                        </div>
+
+                                        <input
+                                            type="password"
+                                            autoFocus
+                                            value={transPassword}
+                                            onChange={(e) => setTransPassword(e.target.value)}
+                                            placeholder="Enter Transaction Password"
+                                            className="w-full px-5 py-4 bg-gray-50 border border-gray-200 rounded-xl text-center text-lg font-bold tracking-widest focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all mb-6"
+                                        />
+
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <button
+                                                onClick={() => {
+                                                    setPasswordPrompt(false);
+                                                    setTransPassword('');
+                                                }}
+                                                className="py-3 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl font-bold text-sm transition-all"
+                                            >
+                                                Cancel
+                                            </button>
+                                            <button
+                                                onClick={handleWithdrawSubmit}
+                                                disabled={processLoading || !transPassword}
+                                                className="py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-bold text-sm shadow-lg shadow-primary-200 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                                            >
+                                                {processLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Confirm'}
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             )}
 
@@ -314,13 +459,11 @@ export default function WithdrawPage() {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-50">
-                                        {activeTab === 'withdraw' && [
-                                            { id: 'W-8542', amount: 4500.00, status: 'completed', date: 'Jan 15, 2026' },
-                                            { id: 'W-8541', amount: 1200.00, status: 'pending', date: 'Jan 20, 2026' },
-                                            { id: 'W-8540', amount: 3000.00, status: 'completed', date: 'Jan 02, 2026' },
-                                        ].map((tx, idx) => (
+                                        {activeTab === 'withdraw' && withdrawHistory.map((tx: any, idx) => (
                                             <tr key={idx} className="group hover:bg-gray-50/50 transition-colors">
-                                                <td className="py-4 pl-4 text-sm font-bold text-gray-900 group-hover:text-primary-600">{tx.id}</td>
+                                                <td className="py-4 pl-4 text-sm font-bold text-gray-900 group-hover:text-primary-600">
+                                                    {typeof tx.id === 'string' && tx.id.length > 8 ? '...' + tx.id.slice(-6) : tx.id}
+                                                </td>
                                                 <td className="py-4 text-sm text-gray-500">{tx.date}</td>
                                                 <td className="py-4 text-sm font-bold text-gray-900">${tx.amount.toLocaleString()}</td>
                                                 <td className="py-4">
@@ -332,9 +475,7 @@ export default function WithdrawPage() {
                                             </tr>
                                         ))}
 
-                                        {activeTab === 'guarantee' && [
-                                            { id: 'G-102', amount: 500.00, status: 'locked', date: 'Dec 12, 2025' },
-                                        ].map((tx, idx) => (
+                                        {activeTab === 'guarantee' && guaranteeHistory.map((tx: any, idx) => (
                                             <tr key={idx} className="group hover:bg-gray-50/50 transition-colors">
                                                 <td className="py-4 pl-4 text-sm font-bold text-gray-900 group-hover:text-primary-600">{tx.id}</td>
                                                 <td className="py-4 text-sm text-gray-500">{tx.date}</td>
@@ -347,10 +488,7 @@ export default function WithdrawPage() {
                                             </tr>
                                         ))}
 
-                                        {activeTab === 'recharge' && [
-                                            { id: 'R-5521', amount: 2000.00, status: 'success', date: 'Jan 10, 2026' },
-                                            { id: 'R-5520', amount: 500.00, status: 'success', date: 'Jan 05, 2026' },
-                                        ].map((tx, idx) => (
+                                        {activeTab === 'recharge' && rechargeHistory.map((tx: any, idx) => (
                                             <tr key={idx} className="group hover:bg-gray-50/50 transition-colors">
                                                 <td className="py-4 pl-4 text-sm font-bold text-gray-900 group-hover:text-primary-600">{tx.id}</td>
                                                 <td className="py-4 text-sm text-gray-500">{tx.date}</td>
