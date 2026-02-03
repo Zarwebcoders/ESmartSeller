@@ -89,7 +89,7 @@ export default function SignupPage() {
             if (files.cert_front) data.append('cert_front', files.cert_front);
             if (files.cert_back) data.append('cert_back', files.cert_back);
 
-            const res = await fetch('http://localhost:5000/api/auth/register', {
+            const res = await fetch('https://e-smart-seller-backend.vercel.app/api/auth/register', {
                 method: 'POST',
                 body: data,
             });

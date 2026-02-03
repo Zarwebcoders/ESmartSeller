@@ -345,7 +345,7 @@ export default function ResellersPage() {
 
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             {seller.cert_front ? (
-                                                <a href={`http://localhost:5000${seller.cert_front}`} target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-700 text-xs font-medium flex items-center gap-1">
+                                                <a href={`https://e-smart-seller-backend.vercel.app${seller.cert_front}`} target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-700 text-xs font-medium flex items-center gap-1">
                                                     <FileText size={12} /> View
                                                 </a>
                                             ) : <span className="text-gray-300 text-xs">N/A</span>}
@@ -353,7 +353,7 @@ export default function ResellersPage() {
 
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             {seller.cert_back ? (
-                                                <a href={`http://localhost:5000${seller.cert_back}`} target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-700 text-xs font-medium flex items-center gap-1">
+                                                <a href={`https://e-smart-seller-backend.vercel.app${seller.cert_back}`} target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-700 text-xs font-medium flex items-center gap-1">
                                                     <FileText size={12} /> View
                                                 </a>
                                             ) : <span className="text-gray-300 text-xs">N/A</span>}

@@ -27,8 +27,8 @@ export default function LoginPage() {
         setLoading(true);
 
         const url = step === 'login'
-            ? 'http://localhost:5000/api/auth/login'
-            : 'http://localhost:5000/api/auth/verify-otp';
+            ? 'https://e-smart-seller-backend.vercel.app/api/auth/login'
+            : 'https://e-smart-seller-backend.vercel.app/api/auth/verify-otp';
 
         try {
             const res = await fetch(url, {
